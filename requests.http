@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:3000
+
+### 1. Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Chiamaka",
+  "lastname": "Test",
+  "email": "chiamaka@test.com",
+  "password": "password123",
+  "role": "STUDENT"
+}
+
+### 2. Login and capture tokens automatically
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "chiamaka@test.com",
+  "password": "password123"
+}
+
+### 3. Refresh access token (auto-fills refreshToken from login response above!)
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.refreshToken}}"
+}
+
+### 4. Logout
+POST {{baseUrl}}/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.refreshToken}}"
+}
