@@ -10,8 +10,8 @@ import { User } from '../../users/entities/user.entity';
 
 @Entity('refreshToken')
 export class RefreshToken {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ unique: true })
   token: string;
