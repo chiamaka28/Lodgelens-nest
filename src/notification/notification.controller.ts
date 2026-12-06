@@ -1,34 +1,43 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { NotificationService } from './notification.service';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { UpdateNotificationDto } from './dto/update-notification.dto';
+import { Controller, Get, Param, ParseIntPipe, Patch } from "@nestjs/common";
+import {
+  CurrentUser,
+  type AuthenticatedUser,
+} from "../auth/decorators/current-user.decorator";
+import { NotificationService } from "./notification.service";
 
-@Controller('notification')
+@Controller("notifications")
 export class NotificationController {
   constructor(private readonly notificationService: NotificationService) {}
 
-  @Post()
-  create(@Body() createNotificationDto: CreateNotificationDto) {
-    return this.notificationService.create(createNotificationDto);
-  }
-
+  // GET /notification
   @Get()
-  findAll() {
-    return this.notificationService.findAll();
+  async getAll(@CurrentUser() user: AuthenticatedUser) {
+    const { notifications, unreadCount } =
+      await this.notificationService.getUserNotifications(user.id);
+
+    return {
+      success: true,
+      data: notifications,
+      unreadCount,
+    };
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.notificationService.findOne(+id);
+  // PATCH /notification/read-all
+  @Patch("read-all")
+  async markAllRead(@CurrentUser() user: AuthenticatedUser) {
+    await this.notificationService.markAllNotificationsRead(user.id);
+
+    return { success: true, message: "All notifications marked as read" };
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateNotificationDto: UpdateNotificationDto) {
-    return this.notificationService.update(+id, updateNotificationDto);
-  }
+  // PATCH /notification/:id/read
+  @Patch(":id/read")
+  async markRead(
+    @Param("id", ParseIntPipe) id: number,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    await this.notificationService.markNotificationRead(user.id, id);
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.notificationService.remove(+id);
+    return { success: true, message: "Notification marked as read" };
   }
 }

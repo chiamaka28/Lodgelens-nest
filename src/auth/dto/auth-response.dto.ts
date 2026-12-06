@@ -1,3 +1,4 @@
+
 import { UserRole, UserStatus } from '../../users/enums/user.enums';
 
 export interface UserResponseDto {
@@ -9,10 +10,18 @@ export interface UserResponseDto {
   status: UserStatus;
 }
 
-export type RegisterResponseDto = UserResponseDto;
+export interface RegisterResponseDto {
+  success: boolean;
+  message: string;
+  data: UserResponseDto;
+}
 
 export interface LoginResponseDto {
-  accessToken: string;
-  refreshToken: string;
-  user: UserResponseDto;
+  success: boolean;
+  message: string;
+  data: {
+    accessToken: string;
+    refreshToken: string;
+    user: UserResponseDto;
+  };
 }

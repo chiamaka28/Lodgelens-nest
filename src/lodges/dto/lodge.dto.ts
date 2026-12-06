@@ -1,25 +1,90 @@
+import { PartialType } from "@nestjs/mapped-types";
+import { Type } from "class-transformer";
+import {
+  ArrayMaxSize,
+  ArrayNotEmpty,
+  IsArray,
+  IsEmail,
+  IsEnum,
+  IsInt,
+  IsLatitude,
+  IsLongitude,
+  IsNotEmpty,
+  IsString,
+  IsUrl,
+  Min,
+  IsOptional,
+  MaxLength
+} from "class-validator";
+import { LodgeStatus, RoomType } from "../enums/lodge.enum";
+import { Transform } from "class-transformer";
 
 
-import { RoomType, LodgeStatus} from '../enums/lodge.enum';
-
-export interface CreateLodgeDto {
+export class CreateLodgeDto {
+  @IsString()
+  @IsNotEmpty()
   name: string;
+
+  @IsString()
+  @IsNotEmpty()
   description: string;
+
+  @IsEnum(RoomType)
   roomType: RoomType;
+
+  @IsInt()
+  @Min(1)
   roomCount: number;
-  availableRooms: number; 
+
+  @IsInt()
+  @Min(0)
+  available_rooms: number;
+
+  @IsString()
+  @IsNotEmpty()
   contactName: string;
+
+  @IsString()
+  @IsNotEmpty()
   contactPhone: string;
+
+  @IsEmail()
   contactEmail: string;
-  rentPerYear: number; 
+
+  @IsInt()
+  @Min(1)
+  rentPerYear: number;
+
+  @IsString()
+  @IsNotEmpty()
   area: string;
-  amenityIds: number[]; 
-  images: string[]; 
-  latitude: number; 
-  longitude: number; 
+
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsInt({ each: true })
+  amenityIds: number[];
+
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(10)
+  @IsUrl({}, { each: true })
+  images: string[];
+
+  @Type(() => Number)
+  @IsLatitude()
+  latitude: number;
+
+  @Type(() => Number)
+  @IsLongitude()
+  longitude: number;
 }
 
+export class UpdateLodgeDto extends PartialType(CreateLodgeDto) {}
 
+export class UpdateLodgeStatusDto {
+  @IsEnum(LodgeStatus)
+  status: LodgeStatus;
+}
 
 
 export interface LodgeAmenityDto {
@@ -47,7 +112,7 @@ export interface GetLodgeDto {
   name: string;
   description: string;
   roomType: RoomType;
-  availableRooms: number;
+  available_rooms: number;
   roomCount: number;
   images: string[];
   rentPerYear: number;
@@ -85,20 +150,10 @@ export interface GetLodgeReviewsDto {
   };
 }
 
-
-export interface UpdateLodgeDto {
-  name?: string;
-  description?: string;
-  roomType?: RoomType;
-  roomCount?: number;
-  availableRooms?: number;
-  contactName?: string;
-  contactPhone?: string;
-  rentPerYear?: number;
-  area?: string;
-  contactEmail?: string;
-  amenityIds?: number[];
-  images?: string[];
-  latitude?: number;
-  longitude?: number;
+export class ListLodgesDto {
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString()
+  @MaxLength(200)
+  q?: string;
 }

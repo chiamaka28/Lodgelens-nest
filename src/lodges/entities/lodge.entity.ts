@@ -16,6 +16,8 @@ import { LodgeFaculty } from './lodge-faculty.entity';
 import { Review } from '../../reviews/entities/review.entity';
 import { Notification } from '../../notification/entities/notification.entity';
 
+
+
 @Entity('lodge')
 @Index(['ownerId'])
 @Index(['status'])
@@ -38,8 +40,8 @@ export class Lodge {
   })
   roomType: RoomType;
 
-  @Column()
-  available_rooms: number;
+@Column({ name: "available_rooms", type: "int" })
+availableRooms: number;
 
   @Column({ type: 'text', array: true })
   images: string[];
@@ -62,10 +64,10 @@ export class Lodge {
   @Column({ type: 'vector' as any, nullable: true, select: false })
   embedding?: string | number[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: "createdAt" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: "updatedAt" })
   updatedAt: Date;
 
   @Column()

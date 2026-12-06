@@ -7,15 +7,25 @@ import type {
   InterpreterReferenceData,
 } from "../types/query-interpretation.types";
 
-const apiKey = process.env.GEMINI_API_KEY;
+let client: GoogleGenAI | null = null;
 
-if (!apiKey) {
-  throw new Error("GEMINI_API_KEY is not configured");
+/** Created on first use, so .env has already been loaded by then. */
+function getClient(): GoogleGenAI {
+  if (client) return client;
+
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured");
+  }
+
+  client = new GoogleGenAI({ apiKey });
+  return client;
 }
 
-const ai = new GoogleGenAI({ apiKey });
-
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+function getModel(): string {
+  return process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+}
 
 const MODES = ["REQUIRED", "PREFERRED"] as const;
 const ROOM_TYPES = ["SELF_CONTAIN", "SINGLE_ROOM", "FLAT"] as const;
@@ -110,8 +120,8 @@ export async function interpretLodgeQuery(
     throw new Error("Search query cannot be empty");
   }
 
-  const response = await ai.models.generateContent({
-    model: MODEL,
+  const response = await getClient().models.generateContent({
+    model: getModel(),
     contents: `
 You interpret natural-language accommodation searches for LodgeLens,
 a student lodge-finding application in Nigeria.
@@ -174,7 +184,7 @@ Examples (query, then the important fields):
 Student query:
 ${JSON.stringify(normalizedQuery)}
 `,
-        config: {
+    config: {
       responseMimeType: "application/json",
       responseSchema: buildQuerySchema(reference.amenityNames),
     },

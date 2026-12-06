@@ -1,7 +1,10 @@
 @baseUrl = http://localhost:3000
 
+@ownerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsImVtYWlsIjoiY3ludGhpYWVyaXZvMjZAZ21haWwuY29tIiwicm9sZSI6IkxPREdFX09XTkVSIiwic3RhdHVzIjoiQVBQUk9WRUQiLCJpYXQiOjE3OTY1Njk0NTEsImV4cCI6MTc5NjU3MjE1MX0.Tz-iuf2E8euhugagqie9kOrn5CRNMLmSP_D59riDFOQ
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJtYWR1aWtlY2hpYW1ha2EzMEBleGFtcGxlLmNvbSIsInJvbGUiOiJBRE1JTiIsInN0YXR1cyI6IkFQUFJPVkVEIiwiaWF0IjoxNzk2NTY4MTQ5LCJleHAiOjE3OTY1NzA4NDl9.eilPrbX3uBbxhoKOAZ46IIOUdgTH1cK0W5NUWQnZ5CQ
+
 ### 1. Register a new user
-POST {{baseUrl}}/auth/register
+POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
 {
@@ -14,12 +17,21 @@ Content-Type: application/json
 
 ### 2. Login and capture tokens automatically
 # @name login
-POST {{baseUrl}}/auth/login
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "chiamaka@test.com",
-  "password": "password123"
+  "email": "cynthiaerivo26@gmail.com",
+  "password": "Erivo2026."
+}
+
+### Login an admin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maduikechiamaka30@example.com",
+  "password": "Aurelia2026."
 }
 
 ### 3. Refresh access token (auto-fills refreshToken from login response above!)
@@ -37,3 +49,67 @@ Content-Type: application/json
 {
   "refreshToken": "{{login.response.body.refreshToken}}"
 }
+
+### 4.  Happy path (expect 201, no "embedding" in response, status PENDING)
+POST {{baseUrl}}/api/lodges
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "name": "Sunrise Lodge",
+  "description": "Quiet, secure self-contained rooms with steady power and water.",
+  "roomType": "SELF_CONTAIN",
+  "roomCount": 10,
+  "available_rooms": 4,
+  "contactName": "Mr Okafor",
+  "contactPhone": "08012345678",
+  "contactEmail": "okafor@example.com",
+  "rentPerYear": 180000,
+  "area": "Odenigwe",
+  "amenityIds": [1, 2],
+  "images": ["https://example.com/lodge-1.jpg"],
+  "latitude": 6.8600,
+  "longitude": 7.4100
+}
+
+### 4. Student token, wrong role (expect 403)
+GET  {{baseUrl}}/api/lodges
+
+
+### 5. Update a lodge
+PATCH {{baseUrl}}/api/lodges/21/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ 
+
+  "status": "APPROVED"
+
+}
+
+###6. Update Lodge status
+
+PATCH {{baseUrl}}/users/21/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+
+{ "status": "APPROVED" }
+
+### Search a Lodge
+GET {{baseUrl}}/api/lodges?q=single room with a generator, max 150k
+
+### Get lodgeowners lodge
+Get {{baseUrl}}/api/lodges/mine
+Authorization: Bearer {{ownerToken}}
+
+### Pending Lodges
+GET {{baseUrl}}/api/lodges/pending
+Authorization: Bearer {{adminToken}}
+
+### Delete
+DELETE {{baseUrl}}/api/lodges/21
+Authorization: Bearer {{adminToken}}
+
+###Get one lodge 
+Get {{baseUrl}}/api/lodges/21

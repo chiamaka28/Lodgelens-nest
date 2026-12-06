@@ -5,7 +5,7 @@ import { Repository } from "typeorm";
 import { Faculty } from "../entities/faculty.entity";
 
 const ORS_MATRIX_URL =
-  "https://api.openrouteservice.org/v2/matrix/foot-walking";
+  "https://api.heigit.org/openrouteservice/v2/matrix/foot-walking";
 
 export type Coordinates = {
   latitude: number;
@@ -142,7 +142,7 @@ export class LocationService {
   }
 
 
-  private async requestMatrix(
+    private async requestMatrix(
     lodge: Coordinates,
     destinations: Coordinates[],
   ): Promise<MatrixResponse> {
@@ -165,8 +165,10 @@ export class LocationService {
     });
 
     if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+
       throw new Error(
-        `OpenRouteService request failed with status ${response.status}`,
+        `OpenRouteService request failed with status ${response.status} (${ORS_MATRIX_URL}): ${detail.slice(0, 500)}`,
       );
     }
 

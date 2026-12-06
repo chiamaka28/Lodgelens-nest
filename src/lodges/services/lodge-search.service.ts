@@ -140,7 +140,7 @@ export class LodgeSearchService {
   /** Lodges with no available rooms never appear in search results. */
   private findAvailableLodges(): Promise<Lodge[]> {
     return this.lodgeRepository.find({
-      where: { status: LodgeStatus.APPROVED, available_rooms: MoreThan(0) },
+      where: { status: LodgeStatus.APPROVED, availableRooms: MoreThan(0) },
       relations: { amenities: { amenity: true }, faculties: true },
     });
   }

@@ -10,6 +10,8 @@ import { LodgesModule } from './lodges/lodges.module';
 import { UsersModule } from './users/users.module';
 import { NotificationModule } from './notification/notification.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
+
 
 @Module({
   imports: [
@@ -41,6 +43,7 @@ import { ReviewsModule } from './reviews/reviews.module';
     UsersModule,
     NotificationModule,
     ReviewsModule,
+    CloudinaryModule
   ],
   controllers: [AppController],
   providers: [

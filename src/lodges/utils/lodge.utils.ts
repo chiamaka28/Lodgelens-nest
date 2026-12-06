@@ -1,5 +1,7 @@
+import { NotificationType } from "../../notification/enums/notification.enums";
 import { CreateLodgeDto } from "../dto/lodge.dto";
 import type { Lodge } from "../entities/lodge.entity";
+import { LodgeStatus } from "../enums/lodge.enum";
 import {
   LOW_CONFIDENCE_THRESHOLD,
   REQUIRED_FACULTY_RADIUS_M,
@@ -16,7 +18,6 @@ import type {
 } from "../types/lodge-search.type";
 import type { InterpretedLodgeQuery } from "../types/query-interpretation.types";
 
-// ---- Async helpers ------------------------------------------------------
 
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -42,7 +43,6 @@ export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-// ---- Entity mapping -----------------------------------------------------
 
 export function toSafeLodge(lodge: Lodge): SafeLodge {
   const { ownerId, embedding, amenities, faculties, ...rest } = lodge;
@@ -73,7 +73,6 @@ export function toCandidate(lodge: Lodge): Candidate {
   };
 }
 
-// ---- Interpretation checks ---------------------------------------------
 
 /** Nothing usable extracted and Gemini itself is unsure what the user meant. */
 export function isNotUnderstood(
@@ -98,7 +97,6 @@ export function resolveNotice(
   return null;
 }
 
-// ---- Requirements (hard filters) ---------------------------------------
 
 export function buildRequirements(
   interpretation: InterpretedLodgeQuery,
@@ -131,8 +129,6 @@ export function buildRequirements(
     });
   }
 
-  // A stated maximum rent is always a requirement. The further over the
-  // ceiling a lodge is, the bigger its shortfall (capped at 1).
   const maxRent = interpretation.budget.maxRentPerYear;
 
   if (maxRent !== null) {
@@ -184,7 +180,6 @@ export function buildRequirements(
   return requirements;
 }
 
-/** PREFERRED room type and amenities: they never exclude, they only score. */
 export function buildPreferenceChecks(
   interpretation: InterpretedLodgeQuery,
   reference: ReferenceData,
@@ -208,7 +203,6 @@ export function buildPreferenceChecks(
   return checks;
 }
 
-// ---- Evaluation and pool selection -------------------------------------
 
 export function evaluateCandidates(
   candidates: Candidate[],
@@ -234,7 +228,6 @@ export function evaluateCandidates(
   });
 }
 
-/** Strict matches first. Near-matches only when nothing meets every requirement. */
 export function selectPool(
   evaluated: EvaluatedCandidate[],
   requirementCount: number,
@@ -266,3 +259,37 @@ export function buildLodgeText(
 
   return `${dto.name}. ${dto.description}. Room type: ${roomType}. Area: ${dto.area}. Amenities: ${amenityNames.join(", ")}.`;
 }
+
+export function ownerNotification(
+  lodgeName: string,
+  status: LodgeStatus,
+): { type: NotificationType; message: string } | null {
+  switch (status) {
+    case LodgeStatus.APPROVED:
+      return {
+        type: NotificationType.LODGE_APPROVED,
+        message: `Your lodge "${lodgeName}" has been approved`,
+      };
+    case LodgeStatus.REJECTED:
+      return {
+        type: NotificationType.LODGE_REJECTED,
+        message: `Your lodge "${lodgeName}" was rejected`,
+      };
+    case LodgeStatus.SUSPENDED:
+      return {
+        type: NotificationType.LODGE_SUSPENDED,
+        message: `Your lodge "${lodgeName}" has been suspended`,
+      };
+    default:
+      return null;
+  }
+}
+
+
+
+export const ALLOWED_STATUS_TRANSITIONS: Record<LodgeStatus, LodgeStatus[]> = {
+  [LodgeStatus.PENDING]: [LodgeStatus.APPROVED, LodgeStatus.REJECTED],
+  [LodgeStatus.APPROVED]: [LodgeStatus.SUSPENDED],
+  [LodgeStatus.SUSPENDED]: [LodgeStatus.APPROVED],
+  [LodgeStatus.REJECTED]: [],
+};

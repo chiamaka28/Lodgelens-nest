@@ -1,26 +1,47 @@
-import { Injectable } from '@nestjs/common';
-import { CreateNotificationDto } from './dto/create-notification.dto';
-import { UpdateNotificationDto } from './dto/update-notification.dto';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { Notification } from "./entities/notification.entity";
 
 @Injectable()
 export class NotificationService {
-  create(createNotificationDto: CreateNotificationDto) {
-    return 'This action adds a new notification';
+  constructor(
+    @InjectRepository(Notification)
+    private readonly notificationRepository: Repository<Notification>,
+  ) {}
+
+  async getUserNotifications(userId: number) {
+    const [notifications, unreadCount] = await Promise.all([
+      this.notificationRepository.find({
+        where: { userId },
+        order: { createdAt: "DESC" },
+      }),
+      this.notificationRepository.countBy({ userId, isRead: false }),
+    ]);
+
+    return { notifications, unreadCount };
   }
 
-  findAll() {
-    return `This action returns all notification`;
+  async markNotificationRead(
+    userId: number,
+    notificationId: number,
+  ): Promise<void> {
+    const result = await this.notificationRepository.update(
+      { id: notificationId, userId },
+      { isRead: true },
+    );
+
+    if (!result.affected) {
+      throw new NotFoundException("Notification not found");
+    }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} notification`;
-  }
+  async markAllNotificationsRead(userId: number): Promise<number> {
+    const result = await this.notificationRepository.update(
+      { userId, isRead: false },
+      { isRead: true },
+    );
 
-  update(id: number, updateNotificationDto: UpdateNotificationDto) {
-    return `This action updates a #${id} notification`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} notification`;
+    return result.affected ?? 0;
   }
 }

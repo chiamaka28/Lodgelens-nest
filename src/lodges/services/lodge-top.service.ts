@@ -50,7 +50,7 @@ export class LodgeTopService {
 
   private async loadTopLodges(size: number): Promise<TopLodge[]> {
     const lodges = await this.lodgeRepository.find({
-      where: { status: LodgeStatus.APPROVED, available_rooms: MoreThan(0) },
+      where: { status: LodgeStatus.APPROVED, availableRooms: MoreThan(0) },
       relations: { amenities: { amenity: true } },
     });
 
